@@ -1,0 +1,5 @@
+#!/bin/sh
+# A mason ezt az npm-et hívja az nvim-craft-on belül (lásd lua/craft/plugins/lsp.lua).
+# Az npm 12 letiltja a céges (Zscaler) Artifactory csomagjait, az npm 11 nem.
+NODE24="$HOME/.nvm/versions/node/v24.21.0/bin"
+PATH="$NODE24:$PATH" exec "$NODE24/npm" "$@"

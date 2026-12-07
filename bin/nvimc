@@ -1,0 +1,4 @@
+#!/bin/sh
+# nvimc: az új, LazyVim nélküli nvim config indítója (~/.config/nvim-craft)
+# A sima `nvim` továbbra is a régi LazyVim configot indítja.
+NVIM_APPNAME=nvim-craft exec nvim "$@"
