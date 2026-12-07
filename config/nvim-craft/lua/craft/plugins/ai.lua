@@ -1,7 +1,7 @@
 local map = vim.keymap.set
 
 ---------------------------------------------------------------------------
--- avante.nvim (ugyanazokkal a beállításokkal, mint a LazyVim extrában)
+-- avante.nvim (same settings as the LazyVim extra)
 ---------------------------------------------------------------------------
 local ok, avante = pcall(require, "avante")
 if ok then
@@ -11,7 +11,7 @@ if ok then
     behaviour = { auto_set_keymaps = false },
   })
 else
-  vim.notify("avante.nvim még nem töltött be (első indításkor a build még futhat)", vim.log.levels.WARN)
+  vim.notify("avante.nvim is not loaded yet (on first start the build may still be running)", vim.log.levels.WARN)
 end
 
 -- stylua: ignore start
@@ -29,7 +29,7 @@ map("n", "<leader>at", "<cmd>AvanteToggle<cr>", { desc = "Toggle Avante" })
 -- stylua: ignore end
 
 ---------------------------------------------------------------------------
--- 99 (ThePrimeagen) — ugyanaz a beállítás, mint a régi configodban
+-- 99 (ThePrimeagen) — same settings as in the old LazyVim config
 ---------------------------------------------------------------------------
 local _99 = require("99")
 local basename = vim.fs.basename(vim.uv.cwd() or "nvim")

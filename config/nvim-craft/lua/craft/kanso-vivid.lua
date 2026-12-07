@@ -1,47 +1,47 @@
--- Kanso Vivid (nvim-craft): a Kanso colorscheme élénkebb színekkel.
+-- Kanso Vivid (nvim-craft): the Kanso colorscheme with more vivid colors.
 --
--- A Kanso eredeti akcentszíneit HSL-ben átszámolja: megnöveli a telítettséget
--- (amount) és kicsit világosít (lighten). A háttér-, előtér- és szürke színek
--- (bg, fg, gray*, komment) változatlanok maradnak.
+-- Recomputes Kanso's original accent colors in HSL: boosts saturation
+-- (amount) and lightens slightly (lighten). Background, foreground and gray
+-- colors (bg, fg, gray*, comments) stay unchanged.
 --
--- Élő hangolás:
---   :KansoVivid                 -> kiírja az aktuális értékeket
---   :KansoVivid 0.5             -> telítettség-növelés 0..1
---   :KansoVivid 0.5 0.05        -> telítettség + világosítás (-1..1)
---   :KansoVivid theme=zen       -> téma variáns (ink | zen | mist)
--- Ha megvan a jó érték, írd be lent az M.opts-ba.
+-- Live tuning:
+--   :KansoVivid                 -> print the current values
+--   :KansoVivid 0.5             -> saturation boost 0..1
+--   :KansoVivid 0.5 0.05        -> saturation + lightening (-1..1)
+--   :KansoVivid theme=zen       -> theme variant (ink | zen | mist)
+-- Once you like the values, put them into M.opts below.
 
 local M = {}
 
 M.opts = {
   theme = "ink", -- ink | zen | mist
-  amount = 0.35, -- telítettség: a maradék telítettség ekkora részével nő (0 = eredeti)
-  lighten = 0.03, -- világosítás: a lightness ennyivel közelít a 0.75-höz (negatív = sötétít)
+  amount = 0.35, -- saturation grows by this fraction of the remaining saturation (0 = original)
+  lighten = 0.03, -- lightness moves this much towards 0.75 (negative = darker)
 }
 
--- Kézzel választott színek: ezek felülírják a számítottakat.
--- Pl. M.manual = { violet2 = "#9d8cff" }
+-- Hand-picked colors: these override the computed ones.
+-- E.g. M.manual = { violet2 = "#9d8cff" }
 M.manual = {}
 
--- Kiemelő szín: a Rex blokk-kurzor színe
+-- Accent color: the Rex block cursor color
 M.accent = "#deab6c"
 
--- Highlight felülírások a téma fölött (átlátszó háttérhez igazítva)
+-- Highlight overrides on top of the theme (tuned for a transparent background)
 function M.highlights(colors)
   local border = colors.palette.gray4
   return {
-    -- aktív sor száma a kurzor színével
+    -- current line number in the cursor color
     CursorLineNr = { fg = M.accent, bold = true },
-    -- lebegő ablakok kerete látható legyen az átlátszó háttéren
+    -- make floating window borders visible on the transparent background
     FloatBorder = { fg = border, bg = "NONE" },
     FloatTitle = { fg = M.accent, bg = "NONE", bold = true },
-    -- a ":" lebegő cmdline kerete
+    -- border of the floating ":" cmdline
     TinyCmdlineBorder = { fg = M.accent, bg = "NONE" },
     TinyCmdlineTitle = { fg = M.accent, bg = "NONE", bold = true },
   }
 end
 
--- A Kanso eredeti akcentszínei (kanso.nvim lua/kanso/colors.lua).
+-- Kanso's original accent colors (kanso.nvim lua/kanso/colors.lua).
 local base = {
   red = "#C34043",
   red2 = "#E46876",
@@ -71,7 +71,7 @@ local base = {
 }
 
 ---------------------------------------------------------------------------
--- Színkonverzió
+-- Color conversion
 ---------------------------------------------------------------------------
 
 local function hex_to_rgb(hex)
@@ -123,10 +123,10 @@ local function hsl_to_rgb(h, s, l)
   return hue_to_rgb(p, q, h + 1 / 3), hue_to_rgb(p, q, h), hue_to_rgb(p, q, h - 1 / 3)
 end
 
---- Egy szín élénkítése.
+--- Make a color more vivid.
 ---@param hex string
----@param amount number 0..1, a telítettség a maradék (1 - s) ekkora részével nő
----@param lighten number -1..1, a lightness ennyivel közelít a 0.75-höz
+---@param amount number 0..1, saturation grows by this fraction of the remainder (1 - s)
+---@param lighten number -1..1, lightness moves this much towards 0.75
 function M.vivid(hex, amount, lighten)
   local h, s, l = rgb_to_hsl(hex_to_rgb(hex))
   s = s + (1 - s) * amount
@@ -134,7 +134,7 @@ function M.vivid(hex, amount, lighten)
   return rgb_to_hex(hsl_to_rgb(h, s, l))
 end
 
---- Az élénkített paletta (a kézi színekkel együtt).
+--- The vivid palette (including the hand-picked colors).
 function M.palette(amount, lighten)
   local pal = {}
   for name, hex in pairs(base) do
@@ -144,7 +144,7 @@ function M.palette(amount, lighten)
 end
 
 ---------------------------------------------------------------------------
--- Betöltés
+-- Loading
 ---------------------------------------------------------------------------
 
 function M.load(opts)
@@ -154,8 +154,8 @@ function M.load(opts)
   require("kanso").setup({
     theme = o.theme,
     background = { dark = o.theme, light = "pearl" },
-    foreground = "default", -- a saját palettánkat használja, nem a beépített "saturated"-et
-    transparent = true, -- a Rex glass háttere átlátszik
+    foreground = "default", -- use our own palette, not the built-in "saturated" one
+    transparent = true, -- let the Rex glass background show through
     colors = {
       palette = M.palette(o.amount, o.lighten),
     },
@@ -185,6 +185,6 @@ vim.api.nvim_create_user_command("KansoVivid", function(cmd)
     string.format("Kanso Vivid: theme=%s amount=%.2f lighten=%.2f", M.opts.theme, M.opts.amount, M.opts.lighten),
     vim.log.levels.INFO
   )
-end, { nargs = "*", desc = "Kanso Vivid hangolás: [amount] [lighten] [theme=ink|zen|mist]" })
+end, { nargs = "*", desc = "Kanso Vivid tuning: [amount] [lighten] [theme=ink|zen|mist]" })
 
 return M

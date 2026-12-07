@@ -1,13 +1,13 @@
--- Pluginok: az nvim 0.12 beépített vim.pack pluginkezelője.
---   :lua vim.pack.update()   frissítés (előtte megmutatja a változásokat)
---   A verziók a nvim-pack-lock.json fájlban rögzülnek (a config mappában).
+-- Plugins: nvim 0.12's built-in plugin manager, vim.pack.
+--   <leader>u (or :lua vim.pack.update())   update, after reviewing the changes
+--   Versions are pinned in nvim-pack-lock.json (in the config directory).
 
 local function gh(repo)
   return "https://github.com/" .. repo
 end
 
--- Build lépések telepítés/frissítés után. Ennek a vim.pack.add ELŐTT kell
--- léteznie, különben az első telepítésnél nem fut le.
+-- Build steps after install/update. This must exist BEFORE vim.pack.add,
+-- otherwise it does not run on the first install.
 vim.api.nvim_create_autocmd("PackChanged", {
   group = vim.api.nvim_create_augroup("craft_pack_build", { clear = true }),
   callback = function(ev)
@@ -20,7 +20,7 @@ vim.api.nvim_create_autocmd("PackChanged", {
       vim.system({ "make" }, { cwd = path }, function(res)
         vim.schedule(function()
           vim.notify(
-            "avante.nvim build " .. (res.code == 0 and "kész" or ("HIBA:\n" .. (res.stderr or ""))),
+            "avante.nvim build " .. (res.code == 0 and "done" or ("FAILED:\n" .. (res.stderr or ""))),
             res.code == 0 and vim.log.levels.INFO or vim.log.levels.ERROR
           )
         end)
@@ -34,7 +34,7 @@ vim.api.nvim_create_autocmd("PackChanged", {
 })
 
 vim.pack.add({
-  -- Közös függőségek
+  -- Shared dependencies
   { src = gh("nvim-lua/plenary.nvim") },
   { src = gh("MunifTanjim/nui.nvim") },
 
@@ -51,7 +51,7 @@ vim.pack.add({
   { src = gh("folke/todo-comments.nvim") },
   { src = gh("MeanderingProgrammer/render-markdown.nvim") },
 
-  -- Szerkesztés
+  -- Editing
   { src = gh("ibhagwan/fzf-lua") },
   { src = gh("folke/flash.nvim") },
   { src = gh("gbprod/yanky.nvim") },
@@ -73,8 +73,8 @@ vim.pack.add({
   { src = gh("b0o/SchemaStore.nvim") },
 
   -- AI
-  { src = gh("ColinKennedy/mega.logging") }, -- avante függőség
-  { src = gh("ColinKennedy/mega.cmdparse") }, -- avante függőség
+  { src = gh("ColinKennedy/mega.logging") }, -- avante dependency
+  { src = gh("ColinKennedy/mega.cmdparse") }, -- avante dependency
   { src = gh("yetone/avante.nvim") },
   { src = gh("Kaiser-Yang/blink-cmp-avante") },
   { src = gh("ThePrimeagen/99") },

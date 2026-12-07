@@ -3,19 +3,19 @@ local icons = U.icons
 local map = vim.keymap.set
 
 ---------------------------------------------------------------------------
--- Téma: Kanso Vivid, átlátszó háttérrel (hangolás: :KansoVivid)
+-- Colorscheme: Kanso Vivid with a transparent background (tune: :KansoVivid)
 ---------------------------------------------------------------------------
 require("craft.kanso-vivid").load()
 
--- Ikonok (nvim-web-devicons helyett, a neo-tree is ezt kapja)
+-- Icons (instead of nvim-web-devicons; neo-tree uses these too)
 require("mini.icons").setup()
 require("mini.icons").mock_nvim_web_devicons()
 
--- Tabline (csak ha több vim tab van)
+-- Tabline: open files (only with 2+ open files)
 require("craft.tabline").setup()
 
 ---------------------------------------------------------------------------
--- Snacks: értesítések, indent vonalak, lazygit, buffer törlés, ...
+-- Snacks: notifications, indent guides, lazygit, buffer delete, ...
 ---------------------------------------------------------------------------
 require("snacks").setup({
   bigfile = { enabled = true },
@@ -26,15 +26,15 @@ require("snacks").setup({
   notifier = { enabled = true },
   statuscolumn = { enabled = true },
   words = { enabled = true },
-  -- Smooth scrolling: <C-d>/<C-u>, <C-f>/<C-b>, gg/G, zz, keresés, egérgörgő...
+  -- Smooth scrolling: <C-d>/<C-u>, <C-f>/<C-b>, gg/G, zz, search, mouse wheel...
   scroll = {
     enabled = true,
     animate = {
-      duration = { step = 15, total = 250 }, -- egy görgetés max. 250 ms
+      duration = { step = 15, total = 250 }, -- one scroll takes at most 250 ms
       easing = "linear",
     },
   },
-  picker = { enabled = false }, -- az fzf-lua a picker
+  picker = { enabled = false }, -- fzf-lua is the picker
   lazygit = { enabled = true, configure = true },
 })
 
@@ -52,20 +52,20 @@ map({ "n", "t" }, "]]", function() Snacks.words.jump(vim.v.count1) end, { desc =
 map({ "n", "t" }, "[[", function() Snacks.words.jump(-vim.v.count1) end, { desc = "Prev Reference" })
 
 ---------------------------------------------------------------------------
--- Lebegő cmdline (craftzdog: ui2 az options.lua-ban + tiny-cmdline)
+-- Floating cmdline (craftzdog: ui2 in options.lua + tiny-cmdline)
 ---------------------------------------------------------------------------
 require("tiny-cmdline").setup({
   position = { y = "20%" },
-  -- a / és ? keresés is a keretes lebegő ablakban jelenjen meg (alapból alul lenne)
+  -- show / and ? searches in the bordered floating window too (default: bottom line)
   native_types = {},
-  -- a keret tetején felirat: "Cmdline" / "Search" stb.
+  -- title on the border: "Cmdline" / "Search" etc.
   title = { enabled = true, pos = "center" },
-  -- a blink.cmp kiegészítő menü kövesse az áthelyezett ablakot
+  -- keep the blink.cmp completion menu next to the moved window
   on_reposition = require("tiny-cmdline").adapters.blink,
 })
 
 ---------------------------------------------------------------------------
--- Alsó sáv: lualine, a LazyVim elrendezésével (mode | branch | ... | óra)
+-- Statusline: lualine with LazyVim's layout (mode | branch | ... | clock)
 ---------------------------------------------------------------------------
 require("lualine").setup({
   options = {
@@ -127,7 +127,7 @@ require("lualine").setup({
 })
 
 ---------------------------------------------------------------------------
--- which-key: a space után felugró menü
+-- which-key: the popup after pressing space
 ---------------------------------------------------------------------------
 require("which-key").setup({
   preset = "helix",
@@ -144,7 +144,7 @@ require("which-key").setup({
       { "<leader>gh", group = "hunks" },
       { "<leader>q", group = "quit" },
       { "<leader>s", group = "search" },
-      { "<leader>U", group = "ui (kapcsolók)" },
+      { "<leader>U", group = "ui (toggles)" },
       { "<leader>w", group = "windows", proxy = "<c-w>" },
       { "<leader>y", group = "yank/copy" },
       { "[", group = "prev" },
@@ -157,7 +157,7 @@ require("which-key").setup({
 map("n", "<leader>?", function() require("which-key").show({ global = false }) end, { desc = "Buffer Keymaps (which-key)" })
 
 ---------------------------------------------------------------------------
--- Animált kurzor
+-- Animated cursor
 ---------------------------------------------------------------------------
 require("smear_cursor").setup({
   hide_target_hack = true,
@@ -165,7 +165,7 @@ require("smear_cursor").setup({
 })
 
 ---------------------------------------------------------------------------
--- Neo-tree + edgy: bal oldali sáv Filesystem / Buffers / Git status részekkel
+-- Neo-tree + edgy: left sidebar with Filesystem / Buffers / Git status sections
 ---------------------------------------------------------------------------
 require("neo-tree").setup({
   sources = { "filesystem", "buffers", "git_status" },
@@ -234,7 +234,7 @@ map("n", "<leader>E", "<leader>fE", { desc = "Explorer NeoTree (cwd)", remap = t
 map("n", "<leader>ge", neotree(function() return { source = "git_status", toggle = true } end), { desc = "Git Explorer" })
 map("n", "<leader>be", neotree(function() return { source = "buffers", toggle = true } end), { desc = "Buffer Explorer" })
 
--- Ha mappát nyitsz meg (nvim .), a neo-tree mutassa
+-- When opening a directory (nvimc .), show it in neo-tree
 if vim.fn.argc(-1) == 1 then
   local stat = vim.uv.fs_stat(vim.fn.argv(0) --[[@as string]])
   if stat and stat.type == "directory" then
@@ -281,7 +281,7 @@ require("edgy").setup({
 })
 map("n", "<leader>Ue", function() require("edgy").toggle() end, { desc = "Edgy Toggle" })
 
--- Neo-tree frissítése lazygit bezárása után
+-- Refresh neo-tree after closing lazygit
 vim.api.nvim_create_autocmd("TermClose", {
   pattern = "*lazygit",
   callback = function()
@@ -292,7 +292,7 @@ vim.api.nvim_create_autocmd("TermClose", {
 })
 
 ---------------------------------------------------------------------------
--- TODO kommentek, Markdown megjelenítés
+-- TODO comments, Markdown rendering
 ---------------------------------------------------------------------------
 require("todo-comments").setup()
 map("n", "]t", function() require("todo-comments").jump_next() end, { desc = "Next Todo Comment" })
@@ -303,7 +303,7 @@ require("render-markdown").setup({
 })
 
 ---------------------------------------------------------------------------
--- Diagnosztika megjelenése
+-- Diagnostics display
 ---------------------------------------------------------------------------
 vim.diagnostic.config({
   underline = true,

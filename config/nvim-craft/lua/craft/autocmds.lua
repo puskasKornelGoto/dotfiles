@@ -2,7 +2,7 @@ local function augroup(name)
   return vim.api.nvim_create_augroup("craft_" .. name, { clear = true })
 end
 
--- Kurzorsor csak az aktív ablakban
+-- Cursorline only in the active window
 vim.api.nvim_create_autocmd({ "VimEnter", "WinEnter", "BufWinEnter" }, {
   group = augroup("cursorline"),
   callback = function()
@@ -16,7 +16,7 @@ vim.api.nvim_create_autocmd("WinLeave", {
   end,
 })
 
--- Fájl újraolvasása, ha kívülről megváltozott (pl. egy agent szerkesztette)
+-- Reload the file if it changed outside nvim (e.g. edited by an agent)
 vim.api.nvim_create_autocmd({ "FocusGained", "TermClose", "TermLeave" }, {
   group = augroup("checktime"),
   callback = function()
@@ -26,7 +26,7 @@ vim.api.nvim_create_autocmd({ "FocusGained", "TermClose", "TermLeave" }, {
   end,
 })
 
--- Splitek kiegyenlítése átméretezéskor
+-- Equalize splits on resize
 vim.api.nvim_create_autocmd("VimResized", {
   group = augroup("resize_splits"),
   callback = function()
@@ -36,7 +36,7 @@ vim.api.nvim_create_autocmd("VimResized", {
   end,
 })
 
--- Visszaugrás az utolsó pozícióra fájl megnyitásakor
+-- Jump to the last position when opening a file
 vim.api.nvim_create_autocmd("BufReadPost", {
   group = augroup("last_loc"),
   callback = function(event)
@@ -54,7 +54,7 @@ vim.api.nvim_create_autocmd("BufReadPost", {
   end,
 })
 
--- Segédablakok bezárása q-val
+-- Close helper windows with q
 vim.api.nvim_create_autocmd("FileType", {
   group = augroup("close_with_q"),
   pattern = { "help", "qf", "checkhealth", "man", "notify", "lspinfo", "gitsigns-blame", "grug-far" },
@@ -69,7 +69,7 @@ vim.api.nvim_create_autocmd("FileType", {
   end,
 })
 
--- Szövegtördelés és helyesírás szöveges fájlokban
+-- Wrap and spell check in text files
 vim.api.nvim_create_autocmd("FileType", {
   group = augroup("wrap_spell"),
   pattern = { "text", "plaintex", "typst", "gitcommit", "markdown" },
@@ -79,7 +79,7 @@ vim.api.nvim_create_autocmd("FileType", {
   end,
 })
 
--- Hiányzó mappák létrehozása mentéskor
+-- Create missing directories on save
 vim.api.nvim_create_autocmd("BufWritePre", {
   group = augroup("auto_create_dir"),
   callback = function(event)

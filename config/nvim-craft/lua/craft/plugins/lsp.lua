@@ -1,19 +1,19 @@
--- LSP: mason telepíti a szervereket és eszközöket, a natív vim.lsp kezeli őket.
--- Szerverenkénti beállítások: after/lsp/<szerver>.lua
+-- LSP: mason installs the servers and tools, native vim.lsp runs them.
+-- Per-server settings: after/lsp/<server>.lua
 local map = vim.keymap.set
 
--- Az nvimen belül az npm a config saját bin/npm-jét használja (npm 11, Node v24),
--- mert az npm 12 letiltja a céges (Zscaler) Artifactory csomagjait.
+-- Inside nvim, npm resolves to this config's bin/npm (npm 11, Node v24),
+-- because npm 12 blocks packages served by the corporate (Zscaler) Artifactory.
 vim.env.PATH = vim.fn.stdpath("config") .. "/bin:" .. vim.env.PATH
 
--- .NET: a felhasználói SDK a ~/.dotnet mappában van (a rendszer dotnet-je csak runtime)
+-- .NET: the user SDK lives in ~/.dotnet (the system dotnet is runtime-only)
 local user_dotnet = vim.fn.expand("~/.dotnet")
 if vim.fn.executable(user_dotnet .. "/dotnet") == 1 then
   vim.env.DOTNET_ROOT = user_dotnet
   vim.env.PATH = user_dotnet .. ":" .. user_dotnet .. "/tools:" .. vim.env.PATH
 end
 
--- Van-e .NET SDK? (a Roslyn és a csharpier telepítéséhez kell; a runtime nem elég)
+-- Is a .NET SDK available? (needed to install Roslyn and csharpier; a runtime is not enough)
 local has_dotnet_sdk = vim.fn.executable("dotnet") == 1
   and vim.trim(vim.fn.system({ "dotnet", "--list-sdks" })) ~= ""
 
@@ -23,7 +23,7 @@ require("mason-tool-installer").setup({
     local needs_sdk = pkg == "roslyn-language-server" or pkg == "csharpier"
     return has_dotnet_sdk or not needs_sdk
   end, {
-    -- treesitter parserek fordításához
+    -- to compile treesitter parsers
     "tree-sitter-cli",
     -- Rust
     "rust-analyzer",
@@ -64,7 +64,7 @@ require("mason-tool-installer").setup({
   run_on_start = true,
 })
 
--- Minden szerver megkapja a blink.cmp képességeit
+-- Every server gets blink.cmp's capabilities
 vim.lsp.config("*", {
   capabilities = require("blink.cmp").get_lsp_capabilities({
     workspace = { fileOperations = { didRename = true, willRename = true } },
@@ -89,10 +89,10 @@ vim.lsp.enable({
   "lua_ls",
 })
 
--- C#: Roslyn (a VS Code C# kiegészítő szervere)
+-- C#: Roslyn (the server behind the VS Code C# extension)
 require("roslyn").setup({})
 
--- Billentyűk, amikor egy LSP csatlakozik a bufferhez
+-- Keymaps when an LSP attaches to a buffer
 vim.api.nvim_create_autocmd("LspAttach", {
   group = vim.api.nvim_create_augroup("craft_lsp_attach", { clear = true }),
   callback = function(ev)

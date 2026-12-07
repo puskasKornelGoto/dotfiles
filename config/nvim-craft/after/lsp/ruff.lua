@@ -1,4 +1,4 @@
--- A hover-t a pyright adja, a ruff csak lint + formázás
+-- Hover comes from pyright; ruff only lints and formats
 ---@type vim.lsp.Config
 return {
   on_attach = function(client)

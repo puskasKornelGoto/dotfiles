@@ -1,25 +1,25 @@
--- Leader: space (a pluginok előtt kell beállítani)
+-- Leader: space (must be set before plugins load)
 vim.g.mapleader = " "
 vim.g.maplocalleader = "\\"
 
--- Formázás mentéskor (kapcsoló: <leader>uf globális, <leader>uF buffer)
+-- Format on save (toggle: <leader>Uf global, <leader>UF buffer)
 vim.g.autoformat = true
 
 local opt = vim.opt
 
--- Sorszámok
+-- Line numbers
 opt.number = true
 opt.relativenumber = true
-opt.cursorline = true -- csak az aktív ablakban (lásd autocmds.lua)
+opt.cursorline = true -- only in the active window (see autocmds.lua)
 opt.signcolumn = "yes"
 
--- Görgetés, tördelés
+-- Scrolling, wrapping
 opt.wrap = false
 opt.scrolloff = 10
 opt.sidescrolloff = 8
 opt.smoothscroll = true
 
--- Behúzás
+-- Indentation
 opt.expandtab = true
 opt.shiftwidth = 2
 opt.tabstop = 2
@@ -27,19 +27,19 @@ opt.softtabstop = 2
 opt.smartindent = true
 opt.shiftround = true
 
--- Keresés
+-- Search
 opt.ignorecase = true
 opt.smartcase = true
 opt.inccommand = "nosplit"
 opt.grepprg = "rg --vimgrep"
 opt.grepformat = "%f:%l:%c:%m"
 
--- Megjelenés
+-- Appearance
 opt.termguicolors = true
-opt.showmode = false -- a lualine mutatja
-opt.cmdheight = 0 -- lebegő cmdline (ui2 + tiny-cmdline)
-opt.laststatus = 3 -- egyetlen, globális statusline
-opt.winborder = "rounded" -- lekerekített lebegő ablakok
+opt.showmode = false -- lualine shows it
+opt.cmdheight = 0 -- floating cmdline (ui2 + tiny-cmdline)
+opt.laststatus = 3 -- single global statusline
+opt.winborder = "rounded" -- rounded floating windows
 opt.pumheight = 10
 opt.pumblend = 10
 opt.list = true
@@ -52,15 +52,15 @@ opt.fillchars = {
   diff = "╱",
   eob = " ",
 }
--- showtabline: a craft.tabline állítja (csak ha 2+ fájl vagy vim tab van nyitva)
+-- showtabline: managed by craft.tabline (only with 2+ open files or vim tabs)
 
--- Ablakok
+-- Windows
 opt.splitbelow = true
 opt.splitright = true
-opt.splitkeep = "screen" -- edgy.nvim ajánlás
+opt.splitkeep = "screen" -- recommended by edgy.nvim
 opt.winminwidth = 5
 
--- Szerkesztés
+-- Editing
 opt.clipboard = vim.env.SSH_CONNECTION and "" or "unnamedplus"
 opt.mouse = "a"
 opt.confirm = true
@@ -69,7 +69,7 @@ opt.completeopt = "menu,menuone,noselect"
 opt.undofile = true
 opt.undolevels = 10000
 opt.updatetime = 200
-opt.timeoutlen = 300 -- which-key gyorsabban jelenik meg
+opt.timeoutlen = 300 -- which-key shows up faster
 opt.jumpoptions = "view"
 
 -- Folding (treesitter)
@@ -78,7 +78,7 @@ opt.foldexpr = "v:lua.vim.treesitter.foldexpr()"
 opt.foldlevel = 99
 opt.foldtext = ""
 
--- Lebegő cmdline és üzenetek: az nvim 0.12 beépített ui2-je (craftzdog megoldása)
+-- Floating cmdline and messages: nvim 0.12 built-in ui2 (craftzdog's approach)
 require("vim._core.ui2").enable({
   enable = true,
   msg = {

@@ -1,9 +1,9 @@
--- Felső sáv craftzdog stílusában (ferde szélek, ikon, kiemelt aktív fül), de a
--- megnyitott FÁJLOKAT (buffereket) mutatja, mint a LazyVim bufferline-ja.
---   - csak akkor látszik, ha legalább 2 fájl (vagy 2 vim tab) van nyitva
---   - kattintással is lehet váltani
---   - ha több vim tab is van, jobb oldalt kijelzi: "tab 1/2"
--- Váltás: <S-h> / <S-l>, [b / ]b, bezárás: <leader>bd
+-- Top bar in craftzdog's style (slanted edges, icon, highlighted active tab), but it
+-- shows the open FILES (buffers), like LazyVim's bufferline.
+--   - only visible with at least 2 open files (or 2 vim tabs)
+--   - click a tab to switch
+--   - with several vim tabs, the right side shows "tab 1/2"
+-- Switch: <S-h> / <S-l>, [b / ]b, close: <leader>bd
 local M = {}
 
 local I = require("craft.util").icons
@@ -52,7 +52,7 @@ local function buf_label(bufnr)
   return file, icon
 end
 
--- kattintás egy fülre: arra a bufferre vált
+-- clicking a tab switches to that buffer
 function _G.CraftTablineClick(bufnr)
   if vim.api.nvim_buf_is_valid(bufnr) then
     vim.api.nvim_set_current_buf(bufnr)
@@ -87,7 +87,7 @@ function M.render()
   return ok and res or "%#TabLineFill#"
 end
 
--- csak akkor mutatjuk, ha van mit váltani
+-- only show it when there is something to switch to
 local function update_visibility()
   local show = #listed_buffers() > 1 or vim.fn.tabpagenr("$") > 1
   vim.o.showtabline = show and 2 or 0

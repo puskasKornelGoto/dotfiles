@@ -2,7 +2,7 @@ local U = require("craft.util")
 local map = vim.keymap.set
 
 ---------------------------------------------------------------------------
--- fzf-lua: fájlkereső, grep, és minden más picker
+-- fzf-lua: file finder, grep and every other picker
 ---------------------------------------------------------------------------
 local fzf = require("fzf-lua")
 fzf.setup({
@@ -21,7 +21,7 @@ fzf.setup({
 })
 fzf.register_ui_select()
 
--- A fzf ablakban <c-j>/<c-k> lépked (ne a split-váltás fusson)
+-- In the fzf window <c-j>/<c-k> move the selection (not the window-switch maps)
 vim.api.nvim_create_autocmd("FileType", {
   pattern = "fzf",
   callback = function(ev)
@@ -75,7 +75,7 @@ map("n", "<leader>UC", "<cmd>FzfLua colorschemes<cr>", { desc = "Colorscheme wit
 -- stylua: ignore end
 
 ---------------------------------------------------------------------------
--- flash: s + betűk -> ugrás
+-- flash: s + letters -> jump
 ---------------------------------------------------------------------------
 require("flash").setup()
 -- stylua: ignore start
@@ -90,7 +90,7 @@ end, { desc = "Treesitter Incremental Selection" })
 -- stylua: ignore end
 
 ---------------------------------------------------------------------------
--- yanky: yank előzmények ([y / ]y beillesztés után, <leader>p lista)
+-- yanky: yank history ([y / ]y after a put, <leader>p list)
 ---------------------------------------------------------------------------
 require("yanky").setup({
   system_clipboard = { sync_with_ring = not vim.env.SSH_CONNECTION },
@@ -113,7 +113,7 @@ map("n", "=p", "<Plug>(YankyPutAfterFilter)", { desc = "Put After Applying a Fil
 -- stylua: ignore end
 
 ---------------------------------------------------------------------------
--- Completion: blink.cmp (LSP, útvonal, snippet, buffer, avante)
+-- Completion: blink.cmp (LSP, path, snippets, buffer, avante)
 ---------------------------------------------------------------------------
 require("blink.cmp").setup({
   keymap = { preset = "enter", ["<C-y>"] = { "select_and_accept" } },
@@ -145,7 +145,7 @@ require("blink.cmp").setup({
 })
 
 ---------------------------------------------------------------------------
--- mini.pairs, mini.move (Alt+h/j/k/l sorok/kijelölés mozgatása)
+-- mini.pairs, mini.move (move lines/selection, see keymaps.lua)
 ---------------------------------------------------------------------------
 require("mini.pairs").setup({
   modes = { insert = true, command = true, terminal = false },
@@ -153,7 +153,7 @@ require("mini.pairs").setup({
 require("mini.move").setup()
 
 ---------------------------------------------------------------------------
--- Git: mini.diff (jelek + overlay), gitsigns (blame, hunk műveletek)
+-- Git: mini.diff (signs + overlay), gitsigns (blame, hunk actions)
 ---------------------------------------------------------------------------
 require("mini.diff").setup({
   view = {
@@ -165,7 +165,7 @@ map("n", "<leader>go", function() require("mini.diff").toggle_overlay(0) end, { 
 
 local gs = require("gitsigns")
 gs.setup({
-  signcolumn = false, -- a jeleket a mini.diff rajzolja
+  signcolumn = false, -- mini.diff draws the signs
   on_attach = function(buf)
     local function bmap(mode, l, r, desc)
       map(mode, l, r, { buffer = buf, desc = desc, silent = true })
@@ -185,7 +185,7 @@ gs.setup({
 })
 
 ---------------------------------------------------------------------------
--- Formázás: conform, mentéskor automatikusan
+-- Formatting: conform, automatically on save
 ---------------------------------------------------------------------------
 local web = { "prettierd", "prettier", stop_after_first = true }
 require("conform").setup({
@@ -227,7 +227,7 @@ map({ "n", "x" }, "<leader>cf", function() require("conform").format() end, { de
 vim.o.formatexpr = "v:lua.require'conform'.formatexpr()"
 
 ---------------------------------------------------------------------------
--- Treesitter context: a függvény fejléce a képernyő tetején marad
+-- Treesitter context: keep the enclosing function header at the top
 ---------------------------------------------------------------------------
 require("treesitter-context").setup({ mode = "cursor", max_lines = 3 })
 map("n", "<leader>Ut", function() require("treesitter-context").toggle() end, { desc = "Toggle Treesitter Context" })

@@ -1,6 +1,6 @@
 local M = {}
 
-local nf = vim.fn.nr2char -- Nerd Font ikon karakterkódból
+local nf = vim.fn.nr2char -- Nerd Font icon from its codepoint
 
 M.icons = {
   diagnostics = { Error = nf(0xf057) .. " ", Warn = nf(0xf071) .. " ", Hint = nf(0xf0eb) .. " ", Info = nf(0xf05a) .. " " },
@@ -15,7 +15,7 @@ M.icons = {
 }
 
 ---------------------------------------------------------------------------
--- Projekt gyökér (mint a LazyVimben): LSP root -> .git / lua -> cwd
+-- Project root (like LazyVim): LSP root -> .git / lua -> cwd
 ---------------------------------------------------------------------------
 
 local function norm(path)
@@ -34,7 +34,7 @@ function M.root(buf)
   local name = vim.api.nvim_buf_get_name(buf)
   local path = name ~= "" and vim.bo[buf].buftype == "" and norm(name) or nil
 
-  -- 1. LSP gyökér, ha a fájl alatta van
+  -- 1. LSP root, if the file is inside it
   if path then
     for _, client in ipairs(vim.lsp.get_clients({ bufnr = buf })) do
       local root = client.root_dir or (client.config and client.config.root_dir)
@@ -47,22 +47,22 @@ function M.root(buf)
     end
   end
 
-  -- 2. .git vagy lua mappa felfelé keresve
+  -- 2. nearest .git or lua directory upwards
   local found = vim.fs.root(path or M.cwd(), { ".git", "lua" })
   if found then
     return norm(found)
   end
 
-  -- 3. aktuális mappa
+  -- 3. current working directory
   return M.cwd()
 end
 
 ---------------------------------------------------------------------------
--- fzf-lua picker a projekt gyökérből (root = false: az aktuális mappából)
+-- fzf-lua picker from the project root (root = false: from cwd)
 ---------------------------------------------------------------------------
 
----@param command string fzf-lua parancs, pl. "files", "live_grep"
----@param opts? table { root = false } vagy egyéb fzf-lua opciók
+---@param command string fzf-lua command, e.g. "files", "live_grep"
+---@param opts? table { root = false } or other fzf-lua options
 function M.pick(command, opts)
   return function()
     opts = vim.deepcopy(opts or {})
@@ -76,10 +76,10 @@ function M.pick(command, opts)
 end
 
 ---------------------------------------------------------------------------
--- Lualine komponensek
+-- Lualine components
 ---------------------------------------------------------------------------
 
---- Projekt neve, ha a gyökér nem az aktuális mappa
+--- Project name, when the root is not the cwd
 function M.lualine_root_dir()
   local function get()
     local cwd, root = M.cwd(), M.root()
@@ -101,7 +101,7 @@ function M.lualine_root_dir()
   }
 end
 
---- Fájl útvonala röviden: src/…/components/Button.tsx
+--- Shortened file path: src/…/components/Button.tsx
 function M.lualine_pretty_path(opts)
   opts = vim.tbl_extend("force", { length = 3, modified_hl = "MatchParen", filename_hl = "Bold" }, opts or {})
   return function(self)
@@ -140,18 +140,18 @@ function M.lualine_pretty_path(opts)
 end
 
 ---------------------------------------------------------------------------
--- Másolás segédek (craftzdog ötletei)
+-- Copy helpers (ideas from craftzdog)
 ---------------------------------------------------------------------------
 
---- Relatív (vagy abszolút) útvonal + sorszám a vágólapra: src/app.ts:42
+--- Relative (or absolute) path + line number to the clipboard: src/app.ts:42
 function M.yank_path_with_line(absolute)
   local path = absolute and vim.fn.expand("%:p") or vim.fn.expand("%:.")
   local text = ("%s:%d"):format(path, vim.fn.line("."))
   vim.fn.setreg("+", text)
-  vim.notify("Másolva: " .. text)
+  vim.notify("Copied: " .. text)
 end
 
---- Kijelölés másolása Markdown kódblokként, útvonallal és sorszámokkal
+--- Copy the selection as a Markdown code block, with path and line numbers
 function M.copy_as_codeblock()
   local s, e = vim.fn.line("'<"), vim.fn.line("'>")
   local lines = vim.api.nvim_buf_get_lines(0, s - 1, e, false)
@@ -159,7 +159,7 @@ function M.copy_as_codeblock()
   local header = ("%s:%d-%d"):format(vim.fn.expand("%:."), s, e)
   local text = header .. "\n```" .. ft .. "\n" .. table.concat(lines, "\n") .. "\n```\n"
   vim.fn.setreg("+", text)
-  vim.notify(("Kódblokk másolva (%d sor)"):format(#lines))
+  vim.notify(("Copied code block (%d lines)"):format(#lines))
 end
 
 return M

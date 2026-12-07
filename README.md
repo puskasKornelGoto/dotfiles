@@ -1,27 +1,27 @@
 # dotfiles
 this is a nice setup.
 
-## Telepítés
+## Install
 
 ```sh
 ./install.sh
 ```
 
-Symlinkeket hoz létre a repóból a helyükre (a meglévő, nem symlink fájlokat nem írja felül).
+Symlinks the files from this repo into place (existing files that are not symlinks are left alone).
 
-## Tartalom
+## Contents
 
 ### Neovim: `config/nvim-craft` → `~/.config/nvim-craft`
 
-LazyVim nélküli config az nvim 0.12 beépített pluginkezelőjével (`vim.pack`) és natív LSP-vel.
-Indítás: `nvimc` (`bin/nvimc` → `~/.local/bin/nvimc`), ami `NVIM_APPNAME=nvim-craft nvim`.
+A LazyVim-free config built on nvim 0.12's built-in plugin manager (`vim.pack`) and native LSP.
+Start it with `nvimc` (`bin/nvimc` → `~/.local/bin/nvimc`), which runs `NVIM_APPNAME=nvim-craft nvim`.
 
 - `init.lua` → `lua/craft/{options,keymaps,autocmds,util,tabline,indent,kanso-vivid}.lua`
-- `lua/craft/plugins/{ui,editor,lsp,treesitter,ai}.lua`: pluginok és beállításaik
-- `after/lsp/*.lua`: nyelvszerverenkénti LSP beállítások
-- `nvim-pack-lock.json`: rögzített pluginverziók (`<space>u` frissít)
-- `bin/npm`: a mason ezt az npm-et használja (npm 11, Node v24), mert az npm 12
-  letiltja a céges Artifactory csomagjait
+- `lua/craft/plugins/{ui,editor,lsp,treesitter,ai}.lua`: plugins and their setup
+- `after/lsp/*.lua`: per-server LSP settings
+- `nvim-pack-lock.json`: pinned plugin versions (`<space>u` updates them)
+- `bin/npm`: the npm that mason uses (npm 11 on Node v24), because npm 12 blocks
+  packages served by the corporate Artifactory
 
-Követelmények: Neovim 0.12+, git, ripgrep, fd, fzf, lazygit, Node (nvm v24.21.0 a `bin/npm` miatt),
-Go, Rust, Python, .NET SDK a `~/.dotnet` alatt (C#-hoz), Nerd Font.
+Requirements: Neovim 0.12+, git, ripgrep, fd, fzf, lazygit, Node (nvm v24.21.0 for `bin/npm`),
+Go, Rust, Python, a .NET SDK in `~/.dotnet` (for C#), a Nerd Font.
