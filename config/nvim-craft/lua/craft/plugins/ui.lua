@@ -64,6 +64,143 @@ require("tiny-cmdline").setup({
   on_reposition = require("tiny-cmdline").adapters.blink,
 })
 
+-- Tweaks on top of ui2's cmdline (called by ui2 for every redraw of the cmdline):
+--   - no ":" / "/" / "?" in front of the text: the border title already tells the mode
+--   - keep 'cmdheight' at 0: nvim 0.12's ui2 raises it to 1 while the cmdline is open
+--     (tiny-cmdline undoes that except for searches), which pushes the statusline up
+do
+  local ui2_cmdline = require("vim._core.ui2.cmdline")
+  local next_show = ui2_cmdline.cmdline_show
+  local hidden_firstc = { [":"] = true, ["/"] = true, ["?"] = true }
+  ui2_cmdline.cmdline_show = function(content, pos, firstc, prompt, indent, level, hl_id)
+    if hidden_firstc[firstc] then
+      firstc = ""
+    end
+    local ret = next_show(content, pos, firstc, prompt, indent, level, hl_id)
+    if vim.o.cmdheight ~= 0 then
+      vim._with({ noautocmd = true, o = { splitkeep = "screen" } }, function()
+        vim.o.cmdheight = 0
+      end)
+    end
+    return ret
+  end
+end
+
+-- With 'cmdheight' 0 nvim moves to the match while typing a search but does not draw
+-- the 'incsearch' / 'hlsearch' highlights, so draw them here with extmarks: the
+-- current match (the first one after the cursor, or before it for "?") as IncSearch,
+-- the others around the visible lines as Search.
+do
+  local ns = vim.api.nvim_create_namespace("craft_incsearch")
+  local start ---@type integer[]? cursor {line, col (0-based)} when the search was opened
+  local function clear()
+    vim.api.nvim_buf_clear_namespace(0, ns, 0, -1)
+  end
+
+  -- all matches of pat in a line: { {start, end}, ... } with 0-based, end-exclusive columns
+  local function line_matches(line, pat)
+    local res, from = {}, 0
+    while true do
+      local ok, m = pcall(vim.fn.matchstrpos, line, pat, from)
+      if not ok or m[2] < 0 then
+        return res
+      end
+      res[#res + 1] = { m[2], m[3] }
+      from = m[3] > m[2] and m[3] or m[2] + 1
+      if from > #line then
+        return res
+      end
+    end
+  end
+
+  -- the match nvim jumps to: {lnum, col, len}
+  local function current_match(pat, backward)
+    local n = vim.api.nvim_buf_line_count(0)
+    local lnum, col = start[1], start[2]
+    for i = 0, n do
+      local l = backward and ((lnum - 1 - i) % n) + 1 or ((lnum - 1 + i) % n) + 1
+      if i > 0 and not vim.o.wrapscan and (backward and l > lnum or not backward and l < lnum) then
+        return nil
+      end
+      local ms = line_matches(vim.fn.getline(l), pat)
+      if backward then
+        for j = #ms, 1, -1 do
+          if not (l == lnum and i == 0) or ms[j][1] < col then
+            return { l, ms[j][1] + 1, math.max(1, ms[j][2] - ms[j][1]) }
+          end
+        end
+      else
+        for _, m in ipairs(ms) do
+          if not (l == lnum and i == 0) or m[1] > col then
+            return { l, m[1] + 1, math.max(1, m[2] - m[1]) }
+          end
+        end
+      end
+    end
+  end
+
+  -- only for searches; not via the autocmd pattern: "?" is a wildcard there and matches ":"
+  local function is_search()
+    local t = vim.fn.getcmdtype()
+    return t == "/" or t == "?"
+  end
+
+  local group = vim.api.nvim_create_augroup("craft_incsearch", { clear = true })
+  vim.api.nvim_create_autocmd("CmdlineEnter", {
+    group = group,
+    callback = function()
+      if not is_search() then
+        return
+      end
+      local c = vim.api.nvim_win_get_cursor(0)
+      start = { c[1], c[2] }
+    end,
+  })
+  vim.api.nvim_create_autocmd("CmdlineChanged", {
+    group = group,
+    callback = function()
+      if not is_search() then
+        return
+      end
+      clear()
+      local pat = vim.fn.getcmdline()
+      if pat == "" or not start then
+        return
+      end
+      -- matchstrpos() ignores 'ignorecase' / 'smartcase': apply them by hand
+      if vim.o.ignorecase and not (vim.o.smartcase and pat:find("%u")) and not pat:find("\\C") then
+        pat = "\\c" .. pat
+      end
+      local function mark(lnum, col, len, hl, prio)
+        pcall(vim.api.nvim_buf_set_extmark, 0, ns, lnum - 1, col - 1, {
+          end_col = col - 1 + len,
+          hl_group = hl,
+          priority = prio,
+        })
+      end
+      local first = math.max(1, vim.fn.line("w0") - 50)
+      local last = math.min(vim.api.nvim_buf_line_count(0), vim.fn.line("w$") + 50)
+      for l = first, last do
+        for _, m in ipairs(line_matches(vim.fn.getline(l), pat)) do
+          mark(l, m[1] + 1, math.max(1, m[2] - m[1]), "Search", 200)
+        end
+      end
+      local m = current_match(pat, vim.fn.getcmdtype() == "?")
+      if m then
+        mark(m[1], m[2], m[3], "IncSearch", 201)
+      end
+      vim.cmd("redraw")
+    end,
+  })
+  vim.api.nvim_create_autocmd("CmdlineLeave", {
+    group = group,
+    callback = function()
+      clear()
+      start = nil
+    end,
+  })
+end
+
 ---------------------------------------------------------------------------
 -- Statusline: lualine with LazyVim's layout (mode | branch | ... | clock)
 ---------------------------------------------------------------------------
@@ -91,6 +228,24 @@ require("lualine").setup({
       { U.lualine_pretty_path() },
     },
     lualine_x = {
+      -- last search: pattern and "current/total" (ui2 hides these with 'cmdheight' 0)
+      {
+        function()
+          local pat = vim.fn.getreg("/"):gsub("%%", "%%%%")
+          local ok, sc = pcall(vim.fn.searchcount, { maxcount = 9999, timeout = 100 })
+          if not ok or sc.total == nil then
+            return (vim.v.searchforward == 1 and "/" or "?") .. pat
+          end
+          local total = sc.incomplete == 2 and (">" .. sc.maxcount) or tostring(sc.total)
+          return ("%s%s [%d/%s]"):format(vim.v.searchforward == 1 and "/" or "?", pat, sc.current, total)
+        end,
+        cond = function()
+          return vim.v.hlsearch == 1 and vim.fn.getreg("/") ~= "" and vim.fn.mode() ~= "c"
+        end,
+        color = function()
+          return { fg = require("craft.kanso-vivid").accent }
+        end,
+      },
       {
         function()
           return "󰑋 " .. vim.fn.reg_recording()
@@ -162,6 +317,9 @@ map("n", "<leader>?", function() require("which-key").show({ global = false }) e
 require("smear_cursor").setup({
   hide_target_hack = true,
   cursor_color = "none",
+  -- don't animate into the cmdline: it is a floating window, smear would draw the
+  -- cursor at the old bottom-line position under the box
+  smear_to_cmd = false,
 })
 
 ---------------------------------------------------------------------------
