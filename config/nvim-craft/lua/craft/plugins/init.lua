@@ -59,11 +59,13 @@ vim.pack.add({
   { src = gh("rafamadriz/friendly-snippets") },
   { src = gh("nvim-mini/mini.pairs") },
   { src = gh("nvim-mini/mini.move") },
+  { src = gh("nvim-mini/mini.ai") },
   { src = gh("nvim-mini/mini.diff") },
   { src = gh("lewis6991/gitsigns.nvim") },
   { src = gh("stevearc/conform.nvim") },
   { src = gh("nvim-treesitter/nvim-treesitter"), version = "main" },
   { src = gh("nvim-treesitter/nvim-treesitter-context") },
+  { src = gh("nvim-treesitter/nvim-treesitter-textobjects"), version = "main" }, -- queries for mini.ai
 
   -- LSP
   { src = gh("neovim/nvim-lspconfig") },
