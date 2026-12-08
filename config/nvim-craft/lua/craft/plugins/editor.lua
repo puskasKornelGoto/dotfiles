@@ -153,6 +153,32 @@ require("mini.pairs").setup({
 require("mini.move").setup()
 
 ---------------------------------------------------------------------------
+-- mini.ai: text objects (after v / y / d / c), e.g. vaf = whole function,
+-- vif = function body. Tree-sitter based ones use nvim-treesitter-textobjects.
+---------------------------------------------------------------------------
+local ai = require("mini.ai")
+ai.setup({
+  n_lines = 500,
+  custom_textobjects = {
+    f = ai.gen_spec.treesitter({ a = "@function.outer", i = "@function.inner" }), -- function
+    c = ai.gen_spec.treesitter({ a = "@class.outer", i = "@class.inner" }), -- class
+    o = ai.gen_spec.treesitter({ -- code block: block / if / loop
+      a = { "@block.outer", "@conditional.outer", "@loop.outer" },
+      i = { "@block.inner", "@conditional.inner", "@loop.inner" },
+    }),
+    t = { "<([%p%w]-)%f[^<%w][^<>]->.-</%1>", "^<.->().*()</[^/]->$" }, -- html/jsx tag
+    d = { "%f[%d]%d+" }, -- digits
+    g = function() -- whole buffer
+      local from = { line = 1, col = 1 }
+      local to = { line = vim.fn.line("$"), col = math.max(vim.fn.getline("$"):len(), 1) }
+      return { from = from, to = to }
+    end,
+    u = ai.gen_spec.function_call(), -- function call (u for "usage")
+    U = ai.gen_spec.function_call({ name_pattern = "[%w_]" }), -- call without dot in name
+  },
+})
+
+---------------------------------------------------------------------------
 -- Git: mini.diff (signs + overlay), gitsigns (blame, hunk actions)
 ---------------------------------------------------------------------------
 require("mini.diff").setup({
