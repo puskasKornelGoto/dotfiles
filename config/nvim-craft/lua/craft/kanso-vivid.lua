@@ -29,9 +29,13 @@ M.accent = "#deab6c"
 -- Highlight overrides on top of the theme (tuned for a transparent background)
 function M.highlights(colors)
   local border = colors.palette.gray4
-  return {
+  local hl = {
     -- current line number in the cursor color
     CursorLineNr = { fg = M.accent, bold = true },
+    -- vertical / horizontal split borders in the same color
+    WinSeparator = { fg = M.accent, bg = "NONE" },
+    -- ...but neo-tree keeps the theme's original, subtle separator
+    NeoTreeWinSeparator = { fg = colors.theme.ui.bg_m3, bg = "NONE" },
     -- make floating window borders visible on the transparent background
     FloatBorder = { fg = border, bg = "NONE" },
     FloatTitle = { fg = M.accent, bg = "NONE", bold = true },
@@ -39,6 +43,8 @@ function M.highlights(colors)
     TinyCmdlineBorder = { fg = M.accent, bg = "NONE" },
     TinyCmdlineTitle = { fg = M.accent, bg = "NONE", bold = true },
   }
+  -- top bar (buffer tabs)
+  return vim.tbl_extend("force", hl, require("craft.tabline").highlights(colors))
 end
 
 -- Kanso's original accent colors (kanso.nvim lua/kanso/colors.lua).
