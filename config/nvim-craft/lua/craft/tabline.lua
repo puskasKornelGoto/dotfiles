@@ -10,25 +10,32 @@ local I = require("craft.util").icons
 local LEFT, RIGHT = I.tab_left, I.tab_right
 local MAX_LEN, TRUNC = 20, 17
 
+-- Highlight groups of the tabline. They are also passed to kanso as overrides
+-- (see kanso-vivid.lua), because kanso reloads itself with `hi clear` when the
+-- terminal reports its background, without firing ColorScheme.
+function M.highlights(colors)
+  local accent = require("craft.kanso-vivid").accent
+  local ui = colors and colors.theme and colors.theme.ui
+  local inactive_bg = ui and ui.bg_p2 or "#22262D"
+  local inactive_fg = ui and ui.fg_dim or "#A4A7A4"
+  local dark = ui and ui.bg_m3 or "#14171d"
+  return {
+    TabLineActive = { fg = dark, bg = accent, bold = true },
+    TabLineInactive = { fg = inactive_fg, bg = inactive_bg },
+    TabLineSepActive = { fg = accent, bg = "NONE" },
+    TabLineSepInactive = { fg = inactive_bg, bg = "NONE" },
+    TabLineFill = { bg = "NONE" },
+    TabLineTabs = { fg = inactive_fg, bg = "NONE", italic = true },
+  }
+end
+
 function M.set_hl()
   local ok, colors = pcall(function()
     return require("kanso.colors").setup()
   end)
-  local accent = require("craft.kanso-vivid").accent
-  local inactive_bg, inactive_fg, dark
-  if ok then
-    inactive_bg = colors.theme.ui.bg_p2
-    inactive_fg = colors.theme.ui.fg_dim
-    dark = colors.theme.ui.bg_m3
-  else
-    inactive_bg, inactive_fg, dark = "#22262D", "#A4A7A4", "#14171d"
+  for name, hl in pairs(M.highlights(ok and colors or nil)) do
+    vim.api.nvim_set_hl(0, name, hl)
   end
-  vim.api.nvim_set_hl(0, "TabLineActive", { fg = dark, bg = accent, bold = true })
-  vim.api.nvim_set_hl(0, "TabLineInactive", { fg = inactive_fg, bg = inactive_bg })
-  vim.api.nvim_set_hl(0, "TabLineSepActive", { fg = accent, bg = "NONE" })
-  vim.api.nvim_set_hl(0, "TabLineSepInactive", { fg = inactive_bg, bg = "NONE" })
-  vim.api.nvim_set_hl(0, "TabLineFill", { bg = "NONE" })
-  vim.api.nvim_set_hl(0, "TabLineTabs", { fg = inactive_fg, bg = "NONE", italic = true })
 end
 
 local function listed_buffers()

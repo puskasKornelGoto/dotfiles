@@ -262,6 +262,11 @@ end
 
 require("edgy").setup({
   left = edgy_left,
+  wo = {
+    -- collapsed (placeholder) sections are not neo-tree windows: give them
+    -- the same subtle separator as neo-tree instead of the accent color
+    winhighlight = "WinBar:EdgyWinBar,WinBarNC:EdgyWinBarNC,Normal:EdgyNormal,WinSeparator:NeoTreeWinSeparator",
+  },
   bottom = {
     { ft = "qf", title = "QuickFix" },
     {

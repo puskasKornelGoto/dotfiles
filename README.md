@@ -11,6 +11,17 @@ Symlinks the files from this repo into place (existing files that are not symlin
 
 ## Contents
 
+### Rex: `rex/`
+
+Rex for Mac keeps its app settings in macOS preferences (`com.superlogical.rex`), not in a file,
+so they are tracked as an exported plist.
+
+- `rex/settings.plist`: the app settings (theme, font, transparency, panes, sidebar, tabs, ...)
+- `rex/export.sh`: refresh `settings.plist` from the current Rex settings (drops window frames,
+  session IDs and other internal state); run it after changing something in Rex Settings
+- `rex/import.sh`: merge `settings.plist` into the Rex settings on a machine; quit Rex first
+  (or restart it afterwards)
+
 ### Neovim: `config/nvim-craft` → `~/.config/nvim-craft`
 
 A LazyVim-free config built on nvim 0.12's built-in plugin manager (`vim.pack`) and native LSP.
