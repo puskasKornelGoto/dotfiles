@@ -78,7 +78,9 @@ opt.foldexpr = "v:lua.vim.treesitter.foldexpr()"
 opt.foldlevel = 99
 opt.foldtext = ""
 
--- Floating cmdline and messages: nvim 0.12 built-in ui2 (craftzdog's approach)
+-- Floating cmdline and messages: nvim built-in ui2 (craftzdog's approach)
+-- nvim 0.13: msg.msg.timeout and msg.cmd.height moved to 'messagesopt'
+opt.messagesopt:append({ "timeout:5000", "maxheight:50" })
 require("vim._core.ui2").enable({
   enable = true,
   msg = {
@@ -110,9 +112,8 @@ require("vim._core.ui2").enable({
       wmsg = "msg",
       typed_cmd = "cmd",
     },
-    cmd = { height = 0.5 },
     dialog = { height = 0.5 },
-    msg = { height = 0.3, timeout = 5000 },
+    msg = { height = 0.3 },
     pager = { height = 0.5 },
   },
 })
